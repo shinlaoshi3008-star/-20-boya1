@@ -1,0 +1,954 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bài 20 · 看病人 — Thăm người bệnh</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,900;1,9..144,500&family=Be+Vietnam+Pro:wght@400;500;600;700&family=Noto+Serif+SC:wght@400;600;900&family=Ma+Shan+Zheng&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#F0FBF6;
+    --paper-2:#DCF5E8;
+    --ink:#132B1E;
+    --ink-soft:#3d6653;
+    --accent:#1A7F54;
+    --accent-d:#145e3f;
+    --rose:#C0392B;
+    --rose-l:#E74C3C;
+    --gold:#D4AC0D;
+    --line:#B8E0CC;
+    --shadow:0 14px 40px -18px rgba(20,100,60,.22);
+    --red:#C0392B;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:'Be Vietnam Pro',sans-serif;
+    color:var(--ink);
+    background:
+      radial-gradient(ellipse at 0% 0%, #d4f5e0 0, transparent 50%),
+      radial-gradient(ellipse at 100% 100%, #fde8e8 0, transparent 50%),
+      var(--paper);
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+  .zh{font-family:'Noto Serif SC',serif;}
+  .brush{font-family:'Ma Shan Zheng',cursive;}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 22px}
+
+  /* HERO */
+  header.hero{
+    position:relative;overflow:hidden;
+    background:linear-gradient(135deg,#0d4a2e 0%,#1A7F54 55%,#C0392B 100%);
+    color:#fff;padding:54px 0 60px;
+  }
+  header.hero::before{
+    content:"";position:absolute;inset:0;
+    background-image:
+      radial-gradient(circle at 20% 50%, rgba(255,255,255,.06) 0, transparent 40%),
+      radial-gradient(rgba(255,255,255,.04) 1px, transparent 1px);
+    background-size:100% 100%, 28px 28px;
+  }
+  header.hero::after{
+    content:"🏥 💊 🌡️";font-size:4rem;letter-spacing:2rem;
+    position:absolute;right:-20px;top:50%;transform:translateY(-50%);
+    opacity:.08;pointer-events:none;
+  }
+  .hero .wrap{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:30px;justify-content:space-between}
+  .hero-tag{display:inline-block;font-family:'Fraunces';font-style:italic;
+    color:#a8f0c8;font-size:1.05rem;margin-bottom:6px}
+  .hero h1{font-family:'Fraunces';font-weight:900;font-size:clamp(2rem,5.2vw,3.6rem);line-height:1.02}
+  .hero h1 .zh{font-family:'Ma Shan Zheng';color:#fff;display:block;font-size:clamp(2.6rem,7.5vw,4.8rem);line-height:1;margin-bottom:6px}
+  .hero p.sub{color:#c8f5df;margin-top:10px;max-width:430px;font-size:.95rem}
+  .hero .pinyin{color:#a8f0c8;font-weight:500;letter-spacing:.3px;margin-top:4px}
+  .seal{
+    flex:0 0 auto;width:130px;height:130px;border-radius:50%;
+    background:rgba(255,255,255,.15);border:3px solid rgba(255,255,255,.35);
+    color:#fff;display:grid;place-content:center;text-align:center;
+    box-shadow:0 0 0 8px rgba(255,255,255,.07);backdrop-filter:blur(6px);
+    font-family:'Ma Shan Zheng';
+  }
+  .seal b{font-size:3rem;line-height:1;display:block}
+  .seal span{font-size:.72rem;letter-spacing:2px;font-family:'Be Vietnam Pro';font-weight:600;opacity:.8}
+
+  /* NAV */
+  nav{position:sticky;top:0;z-index:30;
+    background:rgba(240,251,246,.94);backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);
+    box-shadow:0 2px 12px rgba(26,127,84,.1);
+  }
+  nav .wrap{display:flex;gap:6px;overflow-x:auto;padding:10px 22px}
+  nav button{
+    border:none;background:transparent;font-family:'Be Vietnam Pro';font-weight:600;
+    color:var(--ink-soft);padding:9px 16px;border-radius:999px;cursor:pointer;white-space:nowrap;
+    font-size:.93rem;transition:.18s;
+  }
+  nav button:hover{color:var(--ink);background:var(--paper-2)}
+  nav button.active{background:var(--accent);color:#fff;box-shadow:0 4px 14px -6px var(--accent)}
+
+  section.panel{display:none;padding:46px 0 60px;animation:fade .4s ease}
+  section.panel.show{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+  .sec-head{display:flex;align-items:baseline;gap:14px;margin-bottom:8px}
+  .sec-head .num{font-family:'Ma Shan Zheng';color:var(--accent);font-size:2.6rem;line-height:.8}
+  .sec-head h2{font-family:'Fraunces';font-weight:900;font-size:1.9rem}
+  .sec-head h2 small{display:block;font-family:'Be Vietnam Pro';font-weight:500;font-size:.95rem;color:var(--ink-soft)}
+  .lead{color:var(--ink-soft);max-width:700px;margin:6px 0 28px}
+
+  /* FLASHCARDS */
+  .cardgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:16px}
+  .flip{perspective:1000px;height:175px;cursor:pointer}
+  .flip-inner{position:relative;width:100%;height:100%;transition:transform .6s;transform-style:preserve-3d}
+  .flip.flipped .flip-inner{transform:rotateY(180deg)}
+  .face{position:absolute;inset:0;backface-visibility:hidden;border-radius:18px;display:grid;
+    place-content:center;text-align:center;padding:12px;box-shadow:var(--shadow)}
+  .face.front{background:linear-gradient(160deg,#fff,#e8f9f0);border:1px solid var(--line)}
+  .face.front .emoji{font-size:2.5rem;line-height:1}
+  .face.front .zh{font-size:2.2rem;color:var(--ink);margin-top:4px}
+  .face.front .hint{position:absolute;bottom:9px;left:0;right:0;font-size:.7rem;color:#8ec8aa}
+  .face.back{background:linear-gradient(160deg,var(--accent),#0d5c38);color:#fff;transform:rotateY(180deg)}
+  .face.back .py{font-weight:700;color:#a8f0c8;font-size:1.1rem}
+  .face.back .mean{font-size:.95rem;margin-top:5px}
+
+  /* VOCAB */
+  .filterbar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}
+  .filterbar button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 14px;
+    cursor:pointer;font-family:'Be Vietnam Pro';font-weight:600;font-size:.85rem;color:var(--ink-soft);transition:.15s}
+  .filterbar button.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px}
+  .vcard{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px 18px 16px;
+    box-shadow:var(--shadow);position:relative;transition:.2s}
+  .vcard:hover{transform:translateY(-3px);box-shadow:0 20px 36px -18px rgba(26,127,84,.22)}
+  .vcard .pos{position:absolute;top:14px;right:14px;font-size:.7rem;font-weight:700;color:#fff;
+    background:var(--gold);padding:3px 9px;border-radius:999px}
+  .vtop{display:flex;align-items:center;gap:14px}
+  .vchar{font-family:'Ma Shan Zheng';font-size:3rem;line-height:1;color:var(--accent);cursor:pointer;transition:.15s}
+  .vchar:hover{color:var(--accent-d);transform:scale(1.08)}
+  .vemoji{font-size:2.4rem;line-height:1}
+  .vmeta .py{font-weight:700;color:var(--rose);font-size:1.05rem}
+  .vmeta .hv{font-size:.78rem;color:#7aaa90;font-style:italic}
+  .vmean{margin-top:10px;font-weight:600}
+  .vex{margin-top:9px;padding-top:9px;border-top:1px dashed var(--line);font-size:.9rem}
+  .vex .exzh{font-family:'Noto Serif SC';color:var(--ink);cursor:pointer}
+  .vex .exvi{color:var(--ink-soft);font-size:.84rem}
+  .speak{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;
+    border:1px solid var(--line);background:var(--paper);cursor:pointer;font-size:.76rem;margin-left:6px;vertical-align:middle}
+  .speak:hover{background:var(--accent);color:#fff;border-color:var(--accent)}
+
+  /* ACTIVITIES */
+  .activity{background:#fff;border:1px solid var(--line);border-radius:20px;padding:26px;margin-bottom:28px;box-shadow:var(--shadow)}
+  .activity h3{font-family:'Fraunces';font-weight:600;font-size:1.25rem;display:flex;align-items:center;gap:10px;margin-bottom:5px}
+  .activity h3 .chip{font-size:.68rem;font-weight:700;background:var(--accent);color:#fff;padding:3px 10px;border-radius:999px;font-family:'Be Vietnam Pro'}
+  .activity .desc{color:var(--ink-soft);font-size:.88rem;margin-bottom:18px}
+
+  .match-wrap{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .match-col{display:flex;flex-direction:column;gap:9px}
+  .match-col h4{font-size:.78rem;text-transform:uppercase;letter-spacing:1px;color:#7aaa90;text-align:center;margin-bottom:4px}
+  .mbtn{border:1.5px solid var(--line);background:var(--paper);border-radius:12px;padding:11px;cursor:pointer;
+    font-weight:600;transition:.15s;font-family:'Be Vietnam Pro';text-align:center;font-size:.9rem}
+  .mbtn .zh{font-size:1.35rem;font-family:'Noto Serif SC'}
+  .mbtn:hover{border-color:var(--accent)}
+  .mbtn.sel{border-color:var(--accent);background:#d4f5e4;box-shadow:0 0 0 2px rgba(26,127,84,.18)}
+  .mbtn.done{background:var(--accent);color:#fff;border-color:var(--accent);cursor:default;opacity:.7}
+  .mbtn.wrong{animation:shake .35s}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+
+  .builder .qline{font-family:'Noto Serif SC';font-size:1rem;color:var(--ink-soft);margin-bottom:8px;background:var(--paper-2);padding:8px 14px;border-radius:10px}
+  .answer-zone{min-height:52px;border:2px dashed var(--line);border-radius:12px;padding:10px;display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;background:var(--paper)}
+  .bank{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+  .tile{font-family:'Noto Serif SC';background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:8px 13px;
+    font-size:1.2rem;cursor:pointer;transition:.12s;user-select:none}
+  .tile:hover{border-color:var(--accent);transform:translateY(-2px)}
+  .tile.used{opacity:.22;pointer-events:none}
+  .answer-zone .tile{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .q-nav{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:4px}
+  .btn{border:none;border-radius:10px;padding:10px 18px;font-weight:700;cursor:pointer;font-family:'Be Vietnam Pro';font-size:.88rem;transition:.15s}
+  .btn-primary{background:var(--accent);color:#fff}
+  .btn-primary:hover{background:var(--accent-d)}
+  .btn-ghost{background:var(--paper-2);color:var(--ink-soft)}
+  .btn-ghost:hover{background:var(--line)}
+  .btn-rose{background:var(--rose);color:#fff}
+  .btn-rose:hover{background:#a93226}
+  .feedback{font-weight:700;margin-left:4px;font-size:.9rem}
+  .feedback.ok{color:var(--accent)}
+  .feedback.no{color:var(--red)}
+  .progress{font-size:.84rem;color:#7aaa90}
+
+  .fill-list{display:flex;flex-direction:column;gap:14px}
+  .fill-item{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+  .fill-item .sentence{font-family:'Noto Serif SC';font-size:1.05rem;line-height:2.2}
+  .fill-input{border:none;border-bottom:2.5px solid var(--accent);background:transparent;
+    font-family:'Noto Serif SC';font-size:1.05rem;width:90px;text-align:center;outline:none;
+    color:var(--ink);padding:0 4px;transition:.2s}
+  .fill-input:focus{border-color:var(--rose)}
+  .fill-input.ok2{border-color:var(--accent);color:var(--accent)}
+  .fill-input.no2{border-color:var(--red);color:var(--red)}
+  .fill-item .hint-vi{font-size:.82rem;color:var(--ink-soft);margin-top:5px;font-style:italic}
+  .fill-ans{display:none;font-size:.82rem;margin-top:4px;color:var(--accent);font-weight:600}
+  .fill-ans.show{display:block}
+
+  .choice-list{display:flex;flex-direction:column;gap:14px}
+  .choice-item{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+  .choice-q{font-family:'Noto Serif SC';font-size:1.05rem;margin-bottom:10px;color:var(--ink)}
+  .choice-opts{display:flex;flex-wrap:wrap;gap:8px}
+  .copt{border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:8px 16px;cursor:pointer;
+    font-family:'Noto Serif SC';font-size:1rem;transition:.12s}
+  .copt:hover{border-color:var(--accent)}
+  .copt.correct{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .copt.incorrect{background:#fdecea;border-color:var(--red);color:var(--red)}
+
+  .transform-list{display:flex;flex-direction:column;gap:14px}
+  .trans-item{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+  .trans-prompt{font-family:'Noto Serif SC';font-size:1rem;color:var(--ink);margin-bottom:8px}
+  .trans-orig{font-size:.88rem;color:var(--ink-soft);margin-bottom:6px;padding:6px 12px;background:#fff;border-radius:8px;border:1px solid var(--line)}
+  .trans-tag{display:inline-block;background:var(--rose);color:#fff;font-size:.72rem;font-weight:700;
+    padding:2px 9px;border-radius:999px;font-family:'Be Vietnam Pro';margin-bottom:6px}
+  .trans-input{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:10px 14px;
+    font-family:'Noto Serif SC';font-size:1rem;background:#fff;outline:none;transition:.2s;color:var(--ink)}
+  .trans-input:focus{border-color:var(--accent)}
+  .trans-ans{display:none;margin-top:8px;padding:10px 14px;background:#eafaf2;border-radius:10px;
+    font-family:'Noto Serif SC';font-size:.95rem;color:var(--accent)}
+  .trans-ans.show{display:block}
+
+  /* verb repeat activity */
+  .vr-list{display:flex;flex-direction:column;gap:14px}
+  .vr-item{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+  .vr-prompt{font-family:'Noto Serif SC';font-size:1rem;color:var(--ink);margin-bottom:6px}
+  .vr-hint{font-size:.82rem;color:var(--ink-soft);font-style:italic;margin-bottom:8px}
+  .vr-input{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:10px 14px;
+    font-family:'Noto Serif SC';font-size:1rem;background:#fff;outline:none;transition:.2s;color:var(--ink)}
+  .vr-input:focus{border-color:var(--accent)}
+  .vr-ans{display:none;margin-top:8px;padding:10px 14px;background:#eafaf2;border-radius:10px;
+    font-family:'Noto Serif SC';font-size:.95rem;color:var(--accent)}
+  .vr-ans.show{display:block}
+
+  .act-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+  .act-tab{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:8px 18px;
+    cursor:pointer;font-family:'Be Vietnam Pro';font-weight:600;font-size:.85rem;color:var(--ink-soft);transition:.15s}
+  .act-tab.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .act-panel{display:none}
+  .act-panel.show{display:block}
+
+  /* GRAMMAR */
+  .gcard{background:#fff;border:1px solid var(--line);border-left:5px solid var(--accent);border-radius:14px;
+    padding:20px 22px;margin-bottom:18px;box-shadow:var(--shadow)}
+  .gcard h3{font-family:'Fraunces';font-weight:600;font-size:1.25rem;margin-bottom:6px}
+  .gcard h3 .zh{color:var(--accent)}
+  .gcard h3 .zh2{color:var(--rose)}
+  .gcard .rule{color:var(--ink-soft);font-size:.93rem;line-height:1.7}
+  .gcard .formula{display:inline-block;background:var(--paper-2);border:1px dashed var(--accent);border-radius:8px;
+    padding:6px 14px;margin:10px 0;font-family:'Noto Serif SC';font-weight:600;color:var(--ink);font-size:.95rem}
+  .egs{list-style:none;margin-top:8px;display:grid;gap:7px}
+  .egs li{padding-left:18px;position:relative;font-size:.93rem}
+  .egs li::before{content:"›";position:absolute;left:0;color:var(--accent);font-weight:900}
+  .egs .exzh{font-family:'Noto Serif SC';cursor:pointer}
+  .egs .exzh:hover{color:var(--accent)}
+  .egs .exvi{color:var(--ink-soft);font-size:.83rem}
+
+  .quiz{background:#fff;border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:var(--shadow)}
+  .qitem{padding:14px 0;border-bottom:1px solid var(--line)}
+  .qitem:last-child{border-bottom:none;padding-bottom:0}
+  .qitem .q{font-family:'Noto Serif SC';font-size:1.05rem;margin-bottom:10px;color:var(--ink)}
+  .opts{display:flex;flex-wrap:wrap;gap:8px}
+  .opt{border:1.5px solid var(--line);background:var(--paper);border-radius:10px;padding:8px 16px;cursor:pointer;
+    font-family:'Noto Serif SC';font-size:1rem;transition:.12s}
+  .opt:hover{border-color:var(--accent)}
+  .opt.correct{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .opt.incorrect{background:#fdecea;border-color:var(--red);color:var(--red)}
+
+  /* DIALOGUE */
+  .dialogue{background:#fff;border:1px solid var(--line);border-radius:20px;padding:24px;box-shadow:var(--shadow)}
+  .dia-controls{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:18px}
+  .dia-title{font-family:'Fraunces';font-weight:600;font-size:1.1rem;margin:18px 0 14px;color:var(--accent)}
+  .dia-title:first-child{margin-top:0}
+  .line{display:flex;gap:12px;margin-bottom:14px;align-items:flex-start}
+  .line.b{flex-direction:row-reverse;text-align:right}
+  .avatar{flex:0 0 auto;width:42px;height:42px;border-radius:50%;display:grid;place-content:center;font-size:1.3rem}
+  .av-a{background:#c8f5df}
+  .av-b{background:#fde3e3}
+  .bubble{max-width:76%;background:var(--paper-2);border-radius:16px;padding:12px 16px;cursor:pointer;transition:.15s;border:1px solid var(--line)}
+  .line.b .bubble{background:#fef0ef;border-color:#f5c6c0}
+  .bubble:hover{box-shadow:0 0 0 2px var(--accent)}
+  .bubble .speaker{font-size:.7rem;color:#7aaa90;font-weight:700;margin-bottom:3px}
+  .bubble .zh{font-family:'Noto Serif SC';font-size:1.1rem;color:var(--ink)}
+  .bubble .py{color:var(--rose);font-size:.8rem;font-weight:600;margin-top:2px}
+  .bubble .vi{color:var(--ink-soft);font-size:.82rem;margin-top:3px}
+  .bubble.hide-vi .vi,.bubble.hide-py .py{display:none}
+  .note{background:var(--paper-2);border-radius:14px;padding:14px 18px;font-size:.86rem;color:var(--ink-soft);margin-top:18px;border:1px dashed var(--line)}
+  .note b{color:var(--ink)}
+
+  /* reading section */
+  .reading-box{background:#fff;border:1px solid var(--line);border-radius:18px;padding:24px;box-shadow:var(--shadow);margin-bottom:24px}
+  .reading-box .text{font-family:'Noto Serif SC';font-size:1.05rem;line-height:2.2;color:var(--ink);margin-bottom:18px;cursor:pointer}
+  .reading-box .text:hover{color:var(--accent)}
+  .tf-list{display:flex;flex-direction:column;gap:10px}
+  .tf-item{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .tf-item .tf-q{font-family:'Noto Serif SC';font-size:.95rem}
+  .tf-btns{display:flex;gap:8px}
+  .tf-btn{border:1.5px solid var(--line);background:#fff;border-radius:8px;padding:6px 14px;cursor:pointer;font-weight:700;font-size:.85rem;transition:.12s}
+  .tf-btn.t:hover{border-color:var(--accent);color:var(--accent)}
+  .tf-btn.f:hover{border-color:var(--red);color:var(--red)}
+  .tf-btn.t.sel-t{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .tf-btn.f.sel-f{background:var(--red);color:#fff;border-color:var(--red)}
+  .tf-item .tf-result{font-size:.8rem;font-weight:700}
+
+  footer{background:#0d4a2e;color:#a8f0c8;text-align:center;padding:28px 20px;font-size:.85rem}
+  footer .brush{color:#fff;font-size:1.5rem;margin-bottom:4px}
+
+  @media(max-width:560px){.match-wrap{grid-template-columns:1fr}.bubble{max-width:88%}.act-tabs{gap:6px}}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div>
+      <span class="hero-tag">第二十课 · Bài 20</span>
+      <h1><span class="zh">看病人</span>Thăm người bệnh</h1>
+      <p class="pinyin">Kàn bìngrén</p>
+      <p class="sub">Chủ điểm: động từ trùng điệp · 如果…（的话），就… · 累死了 (adj+死了) · 得 (děi) · câu hỏi phản hồi 不是…吗 · từ ăn uống khi bệnh. Học từ mới, luyện tập, ngữ pháp và hội thoại.</p>
+    </div>
+    <div class="seal"><b>康</b><span>HÁN NGỮ</span></div>
+  </div>
+</header>
+
+<nav>
+  <div class="wrap" id="navbar">
+    <button class="active" data-t="kd">Khởi động</button>
+    <button data-t="tm">Từ mới</button>
+    <button data-t="lt">Luyện tập</button>
+    <button data-t="np">Ngữ pháp</button>
+    <button data-t="ht">Hội thoại</button>
+    <button data-t="doc">Đọc hiểu</button>
+  </div>
+</nav>
+
+<main class="wrap">
+
+  <!-- KHỞI ĐỘNG -->
+  <section class="panel show" id="kd">
+    <div class="sec-head"><span class="num">起</span><h2>Khởi động<small>Lật thẻ từ — đoán nghĩa trước khi xem đáp án</small></h2></div>
+    <p class="lead">Nhấp vào từng thẻ để lật. Mặt trước là chữ Hán + hình ảnh, mặt sau là phiên âm và nghĩa. Hãy đoán to trước khi lật!</p>
+    <div class="cardgrid" id="warmupGrid"></div>
+  </section>
+
+  <!-- TỪ MỚI -->
+  <section class="panel" id="tm">
+    <div class="sec-head"><span class="num">生</span><h2>Từ mới<small>生词 — bấm chữ Hán hoặc 🔊 để nghe phát âm</small></h2></div>
+    <p class="lead">Lọc theo nhóm để học có hệ thống. Bấm vào ví dụ câu để nghe.</p>
+    <div class="filterbar" id="vfilter"></div>
+    <div class="vgrid" id="vocabGrid"></div>
+  </section>
+
+  <!-- LUYỆN TẬP -->
+  <section class="panel" id="lt">
+    <div class="sec-head"><span class="num">练</span><h2>Luyện tập<small>练习 — sáu dạng bài ôn tập tương tác</small></h2></div>
+    <p class="lead">Chọn dạng bài bên dưới. Luyện kỹ từng dạng trước khi qua bài tiếp theo!</p>
+
+    <div class="act-tabs" id="actTabs">
+      <button class="act-tab active" data-act="match">🔗 Ghép từ</button>
+      <button class="act-tab" data-act="fill">✍️ Điền từ</button>
+      <button class="act-tab" data-act="choice">🎯 Chọn đáp án</button>
+      <button class="act-tab" data-act="builder">🧩 Sắp xếp câu</button>
+      <button class="act-tab" data-act="vrepeat">🔄 Động từ trùng điệp</button>
+      <button class="act-tab" data-act="transform">✏️ Viết lại câu</button>
+    </div>
+
+    <div class="act-panel show" id="act-match">
+      <div class="activity">
+        <h3><span class="chip">Ghép từ</span> 连词 — Bấm một chữ Hán rồi bấm nghĩa tương ứng</h3>
+        <p class="desc">Ghép đúng sẽ chuyển xanh. Bấm "Làm lại" để xáo bài mới với 8 cặp khác.</p>
+        <div class="match-wrap">
+          <div class="match-col"><h4>汉语</h4><div id="matchLeft"></div></div>
+          <div class="match-col"><h4>Tiếng Việt</h4><div id="matchRight"></div></div>
+        </div>
+        <div style="margin-top:14px" class="q-nav">
+          <button class="btn btn-ghost" onclick="initMatch()">↻ Làm lại</button>
+          <span class="progress" id="matchProg">Đã ghép 0/8</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="act-panel" id="act-fill">
+      <div class="activity">
+        <h3><span class="chip">Điền từ</span> 填空 — Chọn từ thích hợp điền vào chỗ trống</h3>
+        <p class="desc">Gõ chữ Hán vào ô trống rồi bấm "Kiểm tra".</p>
+        <div style="background:var(--paper-2);border-radius:12px;padding:12px 16px;margin-bottom:16px;font-size:.88rem;color:var(--ink-soft)">
+          📦 Hộp từ: <span style="font-family:'Noto Serif SC';font-weight:700;color:var(--ink)">幸福 &nbsp;无聊 &nbsp;累 &nbsp;舒服 &nbsp;做梦 &nbsp;问 &nbsp;看 &nbsp;换 &nbsp;背 &nbsp;住 &nbsp;炒 &nbsp;同意 &nbsp;如果 &nbsp;得</span>
+        </div>
+        <div class="fill-list" id="fillList"></div>
+        <div class="q-nav" style="margin-top:16px">
+          <button class="btn btn-primary" onclick="checkFill()">✅ Kiểm tra</button>
+          <button class="btn btn-ghost" onclick="showFillAns()">💡 Xem đáp án</button>
+          <button class="btn btn-ghost" onclick="resetFill()">↻ Làm lại</button>
+          <span class="feedback" id="fillFb"></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="act-panel" id="act-choice">
+      <div class="activity">
+        <h3><span class="chip">Chọn đáp án</span> 选择题 — Bấm vào đáp án đúng nhất</h3>
+        <p class="desc">Chọn đáp án đúng nhất để hoàn thành câu. Kết quả hiện ngay sau khi bấm.</p>
+        <div class="choice-list" id="choiceList"></div>
+        <div class="q-nav" style="margin-top:16px">
+          <button class="btn btn-ghost" onclick="resetChoice()">↻ Làm lại</button>
+          <span class="progress" id="choiceProg"></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="act-panel" id="act-builder">
+      <div class="activity builder">
+        <h3><span class="chip">Sắp xếp câu</span> 排列句子 — Bấm các thẻ theo thứ tự đúng</h3>
+        <p class="desc">Bấm thẻ từ ở ngân hàng để đưa vào câu. Bấm thẻ trong câu để bỏ ra.</p>
+        <div class="qline" id="builderHint"></div>
+        <div class="answer-zone" id="builderAnswer"></div>
+        <div class="bank" id="builderBank"></div>
+        <div class="q-nav">
+          <button class="btn btn-primary" onclick="checkBuilder()">Kiểm tra</button>
+          <button class="btn btn-ghost" onclick="resetBuilder()">Xoá</button>
+          <button class="btn btn-rose" onclick="nextBuilder()">Câu tiếp →</button>
+          <span class="feedback" id="builderFb"></span>
+          <span class="progress" id="builderProg"></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="act-panel" id="act-vrepeat">
+      <div class="activity">
+        <h3><span class="chip">Động từ trùng điệp</span> 动词重叠 — Viết lại dùng dạng AABB hoặc AA</h3>
+        <p class="desc">Đọc câu gốc và gợi ý, dùng dạng trùng điệp của động từ để viết lại. Bấm "Xem đáp án" để đối chiếu.</p>
+        <div class="vr-list" id="vrList"></div>
+        <div class="q-nav" style="margin-top:16px">
+          <button class="btn btn-ghost" onclick="showVrAns()">💡 Xem tất cả đáp án</button>
+          <button class="btn btn-ghost" onclick="resetVr()">↻ Xoá & làm lại</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="act-panel" id="act-transform">
+      <div class="activity">
+        <h3><span class="chip">Viết lại câu</span> 改写句子 — Dùng từ gợi ý viết lại</h3>
+        <p class="desc">Đọc câu gốc, dùng từ trong thẻ đỏ để viết lại theo cấu trúc ngữ pháp đã học. Bấm "Xem đáp án" để đối chiếu.</p>
+        <div class="transform-list" id="transformList"></div>
+        <div class="q-nav" style="margin-top:16px">
+          <button class="btn btn-ghost" onclick="showTransAns()">💡 Xem tất cả đáp án</button>
+          <button class="btn btn-ghost" onclick="resetTrans()">↻ Xoá & làm lại</button>
+        </div>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- NGỮ PHÁP -->
+  <section class="panel" id="np">
+    <div class="sec-head"><span class="num">语</span><h2>Ngữ pháp<small>语法重点 — trọng tâm ngắn gọn + bài luyện</small></h2></div>
+    <div id="grammarCards"></div>
+    <h3 style="font-family:'Fraunces';font-size:1.3rem;margin:26px 0 14px">✎ Bài luyện tập ngữ pháp — Chọn từ đúng</h3>
+    <div class="quiz" id="grammarQuiz"></div>
+  </section>
+
+  <!-- HỘI THOẠI -->
+  <section class="panel" id="ht">
+    <div class="sec-head"><span class="num">课</span><h2>Hội thoại<small>课文 — 看病人</small></h2></div>
+    <p class="lead">Bấm vào từng câu để nghe. Ẩn tiếng Việt hoặc phiên âm để tự luyện.</p>
+    <div class="dialogue">
+      <div class="dia-controls">
+        <button class="btn btn-primary" onclick="playAll()">▶ Nghe cả bài</button>
+        <button class="btn btn-ghost" onclick="toggleHide('vi')">👁 Ẩn/hiện tiếng Việt</button>
+        <button class="btn btn-ghost" onclick="toggleHide('py')">🔤 Ẩn/hiện phiên âm</button>
+      </div>
+      <div id="dialogueBox"></div>
+      <div class="note">
+        🎧 <b>Phần nghe:</b> Trang dùng Web Speech API. Nếu muốn gắn <b>file audio thu sẵn</b>, thêm <code style="background:#fff;padding:1px 6px;border-radius:4px">&lt;audio src="bai20.mp3" controls&gt;</code> vào đây.<br>
+        👥 <b>Luyện hội thoại:</b> Ẩn tiếng Việt + phiên âm, đóng vai 大卫 hoặc 玛丽 và đọc lại.
+      </div>
+    </div>
+  </section>
+
+  <!-- ĐỌC HIỂU -->
+  <section class="panel" id="doc">
+    <div class="sec-head"><span class="num">读</span><h2>Đọc hiểu<small>阅读 — đọc đoạn văn và trả lời câu hỏi</small></h2></div>
+    <p class="lead">Bấm vào đoạn văn để nghe. Đọc kỹ rồi làm bài trắc nghiệm Đúng / Sai.</p>
+    <div class="reading-box">
+      <div class="text" id="readingText" onclick="speakReading()"></div>
+      <h4 style="font-family:'Fraunces';font-size:1.1rem;margin-bottom:12px">判断正误 — Đúng (T) hay Sai (F)?</h4>
+      <div class="tf-list" id="tfList"></div>
+      <div class="q-nav" style="margin-top:16px">
+        <button class="btn btn-ghost" onclick="resetTF()">↻ Làm lại</button>
+        <span class="progress" id="tfProg"></span>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="brush">身体健康</div>
+  Bài 20 · 看病人 — Tài liệu học tiếng Trung tương tác · Boya Chinese Elementary I
+</footer>
+
+<script>
+/* ==================== DATA ==================== */
+const vocab=[
+  {h:"看",py:"kàn",hv:"Khán",pos:"Động từ",g:"dv",mean:"Thăm; nhìn; xem",emoji:"👀",ex:"谢谢你来看我。",exvi:"Cảm ơn bạn đã đến thăm tôi."},
+  {h:"别客气",py:"bié kèqi",hv:"Biệt khách khí",pos:"Cụm từ",g:"ct",mean:"Đừng khách sáo; không có gì",emoji:"🙏",ex:"——谢谢！——别客气。",exvi:"——Cảm ơn! ——Không có gì."},
+  {h:"别",py:"bié",hv:"Biệt",pos:"Phó từ",g:"pt",mean:"Đừng; chớ",emoji:"🚫",ex:"别客气，请坐。",exvi:"Đừng khách sáo, mời ngồi."},
+  {h:"无聊",py:"wúliáo",hv:"Vô liêu",pos:"Tính từ",g:"tt",mean:"Chán; vô vị; buồn tẻ",emoji:"😑",ex:"一个人玩儿，挺无聊的。",exvi:"Một mình chơi, khá chán."},
+  {h:"医院",py:"yīyuàn",hv:"Y viện",pos:"Danh từ",g:"dt",mean:"Bệnh viện",emoji:"🏥",ex:"他在医院住了三天。",exvi:"Anh ấy nằm viện ba ngày."},
+  {h:"做梦",py:"zuò mèng",hv:"Tác mộng",pos:"Động từ ly hợp",g:"dv",mean:"Nằm mơ; mơ giấc",emoji:"💭",ex:"睡觉的时候我做梦了。",exvi:"Lúc ngủ tôi đã nằm mơ."},
+  {h:"幸福",py:"xìngfú",hv:"Hạnh phúc",pos:"Tính từ",g:"tt",mean:"Hạnh phúc; sung sướng",emoji:"😊",ex:"你太幸福了！",exvi:"Bạn thật hạnh phúc!"},
+  {h:"背",py:"bèi",hv:"Bối",pos:"Động từ",g:"dv",mean:"Học thuộc; đọc thuộc lòng",emoji:"📖",ex:"我每天背生词。",exvi:"Mỗi ngày tôi học thuộc từ mới."},
+  {h:"生词",py:"shēngcí",hv:"Sinh từ",pos:"Danh từ",g:"dt",mean:"Từ mới",emoji:"📝",ex:"今天有很多生词。",exvi:"Hôm nay có rất nhiều từ mới."},
+  {h:"考试",py:"kǎoshì",hv:"Khảo thí",pos:"Động từ/DT",g:"dv",mean:"Thi; kiểm tra",emoji:"📋",ex:"明天有考试，我得复习。",exvi:"Ngày mai có bài thi, tôi phải ôn bài."},
+  {h:"累",py:"lèi",hv:"Lụy",pos:"Tính từ",g:"tt",mean:"Mệt; mỏi",emoji:"😓",ex:"走了很多路，很累。",exvi:"Đi nhiều đường quá, rất mệt."},
+  {h:"死",py:"sǐ",hv:"Tử",pos:"Động từ",g:"dv",mean:"Chết; chỉ mức độ cực cao",emoji:"💀",ex:"累死了！",exvi:"Mệt chết đi được!"},
+  {h:"住",py:"zhù",hv:"Trú",pos:"Động từ",g:"dv",mean:"Ở; trú; nằm (bệnh viện)",emoji:"🏠",ex:"你来医院住，我去上课。",exvi:"Bạn đến nằm viện, tôi đi học."},
+  {h:"问",py:"wèn",hv:"Vấn",pos:"Động từ",g:"dv",mean:"Hỏi",emoji:"❓",ex:"你得问问医生行不行。",exvi:"Bạn phải hỏi bác sĩ có được không."},
+  {h:"医生",py:"yīshēng",hv:"Y sinh",pos:"Danh từ",g:"dt",mean:"Bác sĩ",emoji:"👨‍⚕️",ex:"医生说我得吃药。",exvi:"Bác sĩ nói tôi phải uống thuốc."},
+  {h:"同意",py:"tóngyì",hv:"Đồng ý",pos:"Động từ",g:"dv",mean:"Đồng ý; tán thành",emoji:"✅",ex:"如果医生同意的话，咱们就换。",exvi:"Nếu bác sĩ đồng ý thì chúng ta đổi."},
+  {h:"对了",py:"duì le",hv:"Đối liễu",pos:"Cụm từ",g:"ct",mean:"À đúng rồi; nhân tiện; tiện thể",emoji:"💡",ex:"对了，你中午想吃什么？",exvi:"À đúng rồi, trưa bạn muốn ăn gì?"},
+  {h:"炒",py:"chǎo",hv:"Sao",pos:"Động từ",g:"dv",mean:"Xào; rang",emoji:"🍳",ex:"我妈妈炒的菜很好吃。",exvi:"Món xào của mẹ tôi rất ngon."},
+  {h:"菜",py:"cài",hv:"Thái",pos:"Danh từ",g:"dt",mean:"Rau; món ăn; thức ăn",emoji:"🥦",ex:"今天炒菜吃。",exvi:"Hôm nay ăn món xào."},
+  {h:"面条儿",py:"miàntiáor",hv:"Miến điều",pos:"Danh từ",g:"dt",mean:"Mì sợi; mì",emoji:"🍜",ex:"身体不好，吃面条儿吧。",exvi:"Người không khỏe, ăn mì đi."},
+  {h:"病人",py:"bìngrén",hv:"Bệnh nhân",pos:"Danh từ",g:"dt",mean:"Bệnh nhân; người bệnh",emoji:"🤒",ex:"你不是病人吗？",exvi:"Bạn không phải là bệnh nhân sao?"},
+  {h:"身体",py:"shēntǐ",hv:"Thân thể",pos:"Danh từ",g:"dt",mean:"Thân thể; sức khỏe",emoji:"💪",ex:"身体不好，还得吃药。",exvi:"Sức khỏe không tốt, còn phải uống thuốc."},
+  {h:"药",py:"yào",hv:"Dược",pos:"Danh từ",g:"dt",mean:"Thuốc; dược phẩm",emoji:"💊",ex:"你得吃药。",exvi:"Bạn phải uống thuốc."},
+];
+const groups={dv:"Động từ",dt:"Danh từ",tt:"Tính từ",pt:"Phó từ",ct:"Cụm từ"};
+
+/* ==================== SPEECH ==================== */
+let zhVoice=null;
+function loadVoice(){const vs=speechSynthesis.getVoices();zhVoice=vs.find(v=>/zh|Chinese|中文|普通话/i.test(v.lang+v.name))||null;}
+if('speechSynthesis' in window){loadVoice();speechSynthesis.onvoiceschanged=loadVoice;}
+function speak(t){if(!('speechSynthesis' in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='zh-CN';if(zhVoice)u.voice=zhVoice;u.rate=.85;speechSynthesis.speak(u);}
+
+/* ==================== NAV ==================== */
+document.getElementById('navbar').addEventListener('click',e=>{
+  if(e.target.tagName!=='BUTTON')return;
+  document.querySelectorAll('#navbar button').forEach(b=>b.classList.remove('active'));
+  e.target.classList.add('active');
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('show'));
+  document.getElementById(e.target.dataset.t).classList.add('show');
+  window.scrollTo({top:0,behavior:'smooth'});
+});
+document.getElementById('actTabs').addEventListener('click',e=>{
+  if(!e.target.classList.contains('act-tab'))return;
+  document.querySelectorAll('.act-tab').forEach(b=>b.classList.remove('active'));
+  e.target.classList.add('active');
+  document.querySelectorAll('.act-panel').forEach(p=>p.classList.remove('show'));
+  document.getElementById('act-'+e.target.dataset.act).classList.add('show');
+});
+
+/* ==================== WARM-UP ==================== */
+const warmupSet=["医院","病人","医生","药","背","生词","考试","累","幸福","无聊","面条儿","同意"];
+function buildWarmup(){
+  const g=document.getElementById('warmupGrid');
+  warmupSet.forEach(h=>{
+    const v=vocab.find(x=>x.h===h);
+    const d=document.createElement('div');d.className='flip';
+    d.innerHTML=`<div class="flip-inner">
+      <div class="face front"><div class="emoji">${v.emoji}</div><div class="zh">${v.h}</div><div class="hint">nhấp để lật</div></div>
+      <div class="face back"><div class="py">${v.py}</div><div class="mean">${v.mean}</div></div>
+    </div>`;
+    d.onclick=()=>{d.classList.toggle('flipped');if(d.classList.contains('flipped'))speak(v.h);};
+    g.appendChild(d);
+  });
+}
+
+/* ==================== VOCAB ==================== */
+let curFilter='all';
+function buildFilter(){
+  const f=document.getElementById('vfilter');
+  const all=document.createElement('button');all.textContent='Tất cả';all.className='active';all.onclick=()=>setFilter('all',all);f.appendChild(all);
+  Object.keys(groups).forEach(k=>{const b=document.createElement('button');b.textContent=groups[k];b.onclick=()=>setFilter(k,b);f.appendChild(b);});
+}
+function setFilter(k,btn){curFilter=k;document.querySelectorAll('#vfilter button').forEach(b=>b.classList.remove('active'));btn.classList.add('active');buildVocab();}
+function buildVocab(){
+  const g=document.getElementById('vocabGrid');g.innerHTML='';
+  vocab.filter(v=>curFilter==='all'||v.g===curFilter).forEach(v=>{
+    const d=document.createElement('div');d.className='vcard';
+    d.innerHTML=`<span class="pos">${v.pos}</span>
+      <div class="vtop"><div class="vchar">${v.h}</div><div class="vemoji">${v.emoji}</div>
+      <div class="vmeta"><div class="py">${v.py}</div><div class="hv">HV: ${v.hv}</div></div></div>
+      <div class="vmean">${v.mean}<span class="speak">🔊</span></div>
+      <div class="vex"><div class="exzh">${v.ex}</div><div class="exvi">${v.exvi}</div></div>`;
+    d.querySelector('.vchar').onclick=()=>speak(v.h);
+    d.querySelector('.speak').onclick=()=>speak(v.h);
+    d.querySelector('.exzh').onclick=()=>speak(v.ex);
+    g.appendChild(d);
+  });
+}
+
+/* ==================== MATCH ==================== */
+const matchPool=["医院","病人","医生","药","背","生词","考试","累","幸福","无聊","面条儿","同意","炒","菜","住","问"];
+let selLeft=null,doneCount=0;
+function shuffle(a){return a.map(x=>[Math.random(),x]).sort((m,n)=>m[0]-n[0]).map(x=>x[1]);}
+function initMatch(){
+  doneCount=0;selLeft=null;
+  const picks=shuffle(matchPool).slice(0,8).map(h=>vocab.find(v=>v.h===h));
+  const L=document.getElementById('matchLeft'),R=document.getElementById('matchRight');
+  L.innerHTML='';R.innerHTML='';
+  picks.forEach(v=>{
+    const b=document.createElement('div');b.className='mbtn';b.innerHTML=`<div class="zh">${v.h}</div>`;b.dataset.h=v.h;
+    b.onclick=()=>{if(b.classList.contains('done'))return;document.querySelectorAll('#matchLeft .mbtn').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');selLeft=b;speak(v.h);};
+    L.appendChild(b);
+  });
+  shuffle(picks).forEach(v=>{
+    const b=document.createElement('div');b.className='mbtn';b.textContent=v.mean;b.dataset.h=v.h;
+    b.onclick=()=>{if(!selLeft||b.classList.contains('done'))return;
+      if(selLeft.dataset.h===b.dataset.h){selLeft.classList.add('done');selLeft.classList.remove('sel');b.classList.add('done');selLeft=null;doneCount++;updateMatch();}
+      else{b.classList.add('wrong');setTimeout(()=>b.classList.remove('wrong'),350);}};
+    R.appendChild(b);
+  });
+  updateMatch();
+}
+function updateMatch(){document.getElementById('matchProg').textContent=doneCount===8?'🎉 Hoàn thành! Tuyệt vời!':`Đã ghép ${doneCount}/8`;}
+
+/* ==================== FILL BLANK ==================== */
+const fillData=[
+  {before:"我觉得最",blank:"幸福",after:"的就是睡懒觉。",hint:"Tôi cảm thấy điều ___ nhất là ngủ nướng."},
+  {before:"每个人睡觉的时候都会",blank:"做梦",after:"。",hint:"Mỗi người khi ngủ đều sẽ ___."},
+  {before:"我周末和朋友去游泳了，",blank:"累",after:"死了。",hint:"Cuối tuần tôi đi bơi cùng bạn, ___ chết đi được."},
+  {before:"他觉得这个电影没有意思，有点儿",blank:"无聊",after:"。",hint:"Anh ấy thấy bộ phim không thú vị, hơi ___."},
+  {before:"今天身体有点儿不",blank:"舒服",after:"，没上课。",hint:"Hôm nay người hơi không ___, không đi học."},
+  {before:"你等我一下，我去",blank:"换",after:"一下衣服。",hint:"Bạn chờ tôi một chút, tôi đi ___ quần áo."},
+  {before:"玛丽现在",blank:"住",after:"在医院，我们下午去看她吧。",hint:"Mary hiện đang ___ trong bệnh viện, chiều chúng ta đi thăm cô ấy."},
+  {before:"天气有点儿冷，我想吃点儿",blank:"炒",after:"菜。",hint:"Trời hơi lạnh, tôi muốn ăn chút ___ rau."},
+  {before:"明天有听写，我得",blank:"背",after:"生词。",hint:"Ngày mai có nghe viết, tôi phải ___ từ mới."},
+  {before:"你不用",blank:"问",after:"医生，我自己可以。",hint:"Bạn không cần ___ bác sĩ, tôi tự làm được."},
+  {before:"如果医生",blank:"同意",after:"的话，咱们就换。",hint:"Nếu bác sĩ ___ thì chúng ta đổi."},
+  {before:"身体不好，还",blank:"得",after:"吃药。",hint:"Sức khỏe không tốt, còn ___ uống thuốc."},
+];
+function buildFill(){
+  const list=document.getElementById('fillList');list.innerHTML='';
+  fillData.forEach((item,i)=>{
+    const div=document.createElement('div');div.className='fill-item';
+    div.innerHTML=`<div class="sentence">${i+1}. ${item.before}<input class="fill-input" id="fi${i}" placeholder="___" autocomplete="off">${item.after}</div>
+      <div class="hint-vi">${item.hint}</div>
+      <div class="fill-ans" id="fa${i}">✅ Đáp án: <strong>${item.blank}</strong></div>`;
+    list.appendChild(div);
+  });
+}
+function checkFill(){
+  let ok=0;
+  fillData.forEach((item,i)=>{const inp=document.getElementById('fi'+i);if(inp.value.trim()===item.blank){inp.className='fill-input ok2';ok++;}else inp.className='fill-input no2';});
+  const fb=document.getElementById('fillFb');fb.textContent=`${ok}/${fillData.length} câu đúng`;fb.className=ok===fillData.length?'feedback ok':'feedback no';
+}
+function showFillAns(){fillData.forEach((_,i)=>document.getElementById('fa'+i).classList.add('show'));}
+function resetFill(){
+  fillData.forEach((_,i)=>{const inp=document.getElementById('fi'+i);inp.value='';inp.className='fill-input';document.getElementById('fa'+i).classList.remove('show');});
+  document.getElementById('fillFb').textContent='';
+}
+
+/* ==================== CHOICE ==================== */
+const choiceData=[
+  {q:"玛丽，怎么样？现在好一点儿了 _____？",opts:["吗","呢","吧","啊"],a:0,vi:"Mary, thế nào rồi? Bây giờ đỡ hơn một chút chưa?"},
+  {q:"不上课，也没有作业，挺舒服的 _____？",opts:["吧","吗","呢","啊"],a:0,vi:"Không đi học, cũng không có bài tập, thoải mái lắm nhỉ?"},
+  {q:"你在医院 _____ 干什么呢？",opts:["都","每","很","挺"],a:0,vi:"Ở bệnh viện bạn thường làm những gì?"},
+  {q:"我每天在学校背生词 _____，听写啦，做作业啦……",opts:["啦","吗","呢","的"],a:0,vi:"Mỗi ngày tôi ở trường học thuộc từ mới, nghe viết, làm bài tập..."},
+  {q:"你 _____ 问问医生行不行。",opts:["得","要","想","可以"],a:0,vi:"Bạn phải hỏi bác sĩ được không."},
+  {q:"如果医生同意 _____ ，咱们就换。",opts:["的话","吗","吧","呢"],a:0,vi:"Nếu bác sĩ đồng ý thì chúng ta đổi."},
+  {q:"米饭、炒菜、面条儿，_____ 饺子？",opts:["还是","或者","也","但是"],a:0,vi:"Cơm, rau xào, mì, hay là bánh há cảo?"},
+  {q:"你不是病人 _____？身体不好，还得吃药……",opts:["吗","吧","呢","的"],a:0,vi:"Bạn không phải bệnh nhân sao? Sức khỏe không tốt còn phải uống thuốc..."},
+  {q:"一个人吃，一个人睡，一个人玩儿，挺 _____ 的。",opts:["无聊","幸福","舒服","累"],a:0,vi:"Một mình ăn, một mình ngủ, một mình chơi, khá chán."},
+  {q:"你太 _____ 了！我每天在学校背生词啦，考试啦……",opts:["幸福","无聊","累","舒服"],a:0,vi:"Bạn thật hạnh phúc! Mỗi ngày tôi ở trường học từ, thi cử..."},
+  {q:"_____ 医生同意的话，咱们就换。",opts:["如果","要是","虽然","因为"],a:0,vi:"Nếu bác sĩ đồng ý thì chúng ta đổi."},
+  {q:"累 _____ 了！每天背那么多生词。",opts:["死","很","太","真"],a:0,vi:"Mệt chết đi được! Mỗi ngày học thuộc nhiều từ mới thế."},
+];
+function buildChoice(){
+  const list=document.getElementById('choiceList');list.innerHTML='';
+  choiceData.forEach((item,qi)=>{
+    const indexed=item.opts.map((o,i)=>({o,correct:i===item.a}));
+    const shuffled=shuffle(indexed);
+    const div=document.createElement('div');div.className='choice-item';
+    const opts=shuffled.map((s,oi)=>`<div class="copt" data-q="${qi}" data-o="${oi}" data-correct="${s.correct}">${s.o}</div>`).join('');
+    div.innerHTML=`<div class="choice-q">${qi+1}. <span class="zh">${item.q}</span><br><span style="font-size:.82rem;color:var(--ink-soft);font-style:italic">${item.vi}</span></div><div class="choice-opts">${opts}</div>`;
+    list.appendChild(div);
+  });
+  document.querySelectorAll('.copt').forEach(o=>{
+    o.onclick=()=>{
+      const qi=o.dataset.q,sib=document.querySelectorAll(`.copt[data-q="${qi}"]`);
+      sib.forEach(s=>s.classList.remove('correct','incorrect'));
+      if(o.dataset.correct==='true'){o.classList.add('correct');speak(o.textContent);}
+      else{o.classList.add('incorrect');sib.forEach(s=>{if(s.dataset.correct==='true')s.classList.add('correct');});}
+    };
+  });
+  updateChoiceProg();
+}
+function updateChoiceProg(){document.getElementById('choiceProg').textContent=`Đúng ${document.querySelectorAll('.copt.correct').length}/${choiceData.length}`;}
+function resetChoice(){buildChoice();}
+
+/* ==================== SENTENCE BUILDER ==================== */
+const sentences=[
+  {hint:"Bạn đang tốt hơn chưa? (好一点儿了吗)",tokens:["现在","好一点儿了","吗","？"]},
+  {hint:"Không đi học, cũng không có bài tập, thoải mái lắm nhỉ? (挺…的吧)",tokens:["不上课","，","也没有","作业","，","挺","舒服","的","吧","？"]},
+  {hint:"Một mình ăn, một mình ngủ, một mình chơi, khá chán. (一个人…)",tokens:["一个人","吃","，","一个人","睡","，","一个人","玩儿","，","挺","无聊","的","。"]},
+  {hint:"Bạn phải hỏi bác sĩ có được không. (得)",tokens:["你","得","问问","医生","行","不行","。"]},
+  {hint:"Nếu bác sĩ đồng ý thì chúng ta đổi. (如果…的话，就…)",tokens:["如果","医生","同意","的话","，","咱们","就","换","。"]},
+  {hint:"Mỗi ngày tôi học thuộc từ mới, nghe viết, làm bài tập, thi cử — mệt chết đi được. (啦…累死了)",tokens:["我","每天","背","生词","啦","，","听写","啦","，","做作业","啦","，","考试","啦","……","累死了","。"]},
+  {hint:"Trưa bạn muốn ăn gì? Cơm, hay mì, hay bánh há cảo? (是…还是…)",tokens:["你","中午","想","吃","什么","？","米饭","、","面条儿","，","还是","饺子","？"]},
+  {hint:"Bạn không phải là bệnh nhân sao? Sức khỏe không tốt còn phải uống thuốc. (不是…吗)",tokens:["你","不是","病人","吗","？","身体","不好","，","还得","吃药","……"]},
+];
+let bIdx=0,bAnswer=[];
+function loadBuilder(){
+  const s=sentences[bIdx];bAnswer=[];
+  document.getElementById('builderHint').textContent='👉 '+s.hint;
+  document.getElementById('builderAnswer').innerHTML='';
+  document.getElementById('builderFb').textContent='';
+  document.getElementById('builderProg').textContent=`Câu ${bIdx+1}/${sentences.length}`;
+  const bank=document.getElementById('builderBank');bank.innerHTML='';
+  shuffle(s.tokens.map((t,i)=>({t,i}))).forEach(o=>{
+    const el=document.createElement('div');el.className='tile zh';el.textContent=o.t;el.dataset.i=o.i;
+    el.onclick=()=>{el.classList.add('used');bAnswer.push(o.i);renderAnswer();speak(o.t);};
+    bank.appendChild(el);
+  });
+}
+function renderAnswer(){
+  const z=document.getElementById('builderAnswer');z.innerHTML='';
+  bAnswer.forEach((idx,pos)=>{
+    const t=sentences[bIdx].tokens[idx];
+    const el=document.createElement('div');el.className='tile zh';el.textContent=t;
+    el.onclick=()=>{bAnswer.splice(pos,1);[...document.querySelectorAll('#builderBank .tile')].find(x=>+x.dataset.i===idx&&x.classList.contains('used')).classList.remove('used');renderAnswer();};
+    z.appendChild(el);
+  });
+}
+function checkBuilder(){
+  const correct=sentences[bIdx].tokens.join('');
+  const got=bAnswer.map(i=>sentences[bIdx].tokens[i]).join('');
+  const fb=document.getElementById('builderFb');
+  if(got===correct){fb.textContent='✓ Chính xác!';fb.className='feedback ok';speak(correct);}
+  else{fb.textContent='✗ Chưa đúng, thử lại!';fb.className='feedback no';}
+}
+function resetBuilder(){loadBuilder();}
+function nextBuilder(){bIdx=(bIdx+1)%sentences.length;loadBuilder();}
+
+/* ==================== VERB REPEAT ==================== */
+const vrData=[
+  {prompt:"Tôi muốn nghỉ ngơi một chút. (休息 → trùng điệp AA)",hint:"Dùng dạng 动词+动词 để câu nhẹ nhàng, mang nghĩa 'làm thử / làm một chút'.",ans:"我想休息休息。"},
+  {prompt:"Tuần trước ở ký túc xá xem tivi, giặt quần áo, làm bài tập, ngủ nướng... (睡、洗、做 → AABB với 看看、洗洗...)",hint:"Dùng dạng trùng điệp tả nhiều hành động liên tiếp nhẹ nhàng.",ans:"在宿舍里看看电视，洗洗衣服，做做作业，睡睡懒觉……"},
+  {prompt:"Bạn ấy hỏi tôi xem bác sĩ có đồng ý không. (问 → 问问)",hint:"Dùng 问问 thay vì 问 để câu mang tính thử/nhẹ nhàng hơn.",ans:"你得问问医生行不行。"},
+  {prompt:"Nhân tiện, trưa bạn muốn ăn gì? Thử nghĩ xem. (想 → 想想)",hint:"Dùng 想想 mang nghĩa 'suy nghĩ thử một chút'.",ans:"对了，你想想，中午想吃什么？"},
+  {prompt:"Ngủ một giấc ngủ, nằm mơ một giấc mơ... (睡睡觉、做做梦)",hint:"Dùng 睡睡觉 và 做做梦 theo dạng V+VO.",ans:"睡睡觉，做做梦……"},
+  {prompt:"Cuối tuần chúng ta có thể cùng nhau chơi một chút. (玩儿 → 玩儿玩儿)",hint:"Dùng 玩儿玩儿 hoặc 玩玩儿.",ans:"周末咱们可以一起玩儿玩儿。"},
+];
+function buildVr(){
+  const list=document.getElementById('vrList');list.innerHTML='';
+  vrData.forEach((item,i)=>{
+    const div=document.createElement('div');div.className='vr-item';
+    div.innerHTML=`<div class="vr-prompt">${i+1}. ${item.prompt}</div>
+      <div class="vr-hint">💡 ${item.hint}</div>
+      <input class="vr-input" id="vr${i}" placeholder="Viết câu của bạn ở đây...">
+      <div class="vr-ans" id="va${i}">✅ Đáp án gợi ý: <span class="zh">${item.ans}</span></div>`;
+    list.appendChild(div);
+    document.getElementById('vr'+i).addEventListener('blur',()=>speak(item.ans));
+  });
+}
+function showVrAns(){vrData.forEach((_,i)=>document.getElementById('va'+i).classList.add('show'));}
+function resetVr(){vrData.forEach((_,i)=>{document.getElementById('vr'+i).value='';document.getElementById('va'+i).classList.remove('show');});}
+
+/* ==================== TRANSFORM ==================== */
+const transData=[
+  {tag:"太……了",orig:"一瓶水二十块，很贵。",prompt:"Viết lại dùng 太…了 để nhấn mạnh mức độ.",ans:"一瓶水二十块，太贵了！"},
+  {tag:"是…还是…",orig:"你喝什么？茶、咖啡、果汁？",prompt:"Viết lại thành câu hỏi lựa chọn dùng 是…还是…",ans:"你喝什么？是茶、咖啡，还是果汁？"},
+  {tag:"A啦，B啦，C啦……",orig:"周末我有很多安排，看电影，听音乐会，去朋友家。",prompt:"Viết lại dùng 啦 liệt kê các hoạt động.",ans:"周末我有很多安排，看电影啦，听音乐会啦，去朋友家啦……"},
+  {tag:"不是……吗",orig:"明天是她妈妈的生日，她得回家。",prompt:"Viết lại dùng 不是…吗 để nhấn mạnh sự hiển nhiên.",ans:"明天不是她妈妈的生日吗？她得回家。"},
+  {tag:"如果……的话，就……",orig:"明天天气好，我们去购物中心买东西吧。",prompt:"Viết lại dùng 如果…的话，就…",ans:"如果明天天气好的话，我们就去购物中心买东西。"},
+  {tag:"得 (děi)",orig:"明天有考试，我必须复习。",prompt:"Viết lại dùng 得 thay vì 必须.",ans:"明天有考试，我得复习。"},
+  {tag:"累死了 / adj+死了",orig:"今天零下十度，非常冷。",prompt:"Viết lại dùng 冷死了 để diễn đạt mức độ cực cao.",ans:"今天零下十度，冷死了！"},
+  {tag:"就是",orig:"我最喜欢吃的食物是饺子。",prompt:"Viết lại dùng 就是 để nhấn mạnh.",ans:"我最喜欢吃的就是饺子。"},
+];
+function buildTransform(){
+  const list=document.getElementById('transformList');list.innerHTML='';
+  transData.forEach((item,i)=>{
+    const div=document.createElement('div');div.className='trans-item';
+    div.innerHTML=`<div><span class="trans-tag">${item.tag}</span></div>
+      <div class="trans-orig">Câu gốc: <span class="zh">${item.orig}</span></div>
+      <div class="trans-prompt">${i+1}. ${item.prompt}</div>
+      <input class="trans-input" id="tr${i}" placeholder="Viết câu của bạn ở đây...">
+      <div class="trans-ans" id="ta${i}">✅ Đáp án gợi ý: <span class="zh">${item.ans}</span></div>`;
+    list.appendChild(div);
+    document.getElementById('tr'+i).addEventListener('blur',()=>speak(item.ans));
+  });
+}
+function showTransAns(){transData.forEach((_,i)=>document.getElementById('ta'+i).classList.add('show'));}
+function resetTrans(){transData.forEach((_,i)=>{document.getElementById('tr'+i).value='';document.getElementById('ta'+i).classList.remove('show');});}
+
+/* ==================== GRAMMAR ==================== */
+const grammar=[
+  {t:"动词重叠 — Động từ trùng điệp",zh:"动词重叠",
+   rule:"Dùng lại động từ (AA hoặc ABAB) để biểu thị hành động ngắn, thử làm, hoặc nhẹ nhàng. Thường mang ý nghĩa 'làm một chút', 'thử làm' hay làm cách thư thái. Chỉ dùng với động từ có ý chí (không dùng với động từ trạng thái).",
+   formula:"V + V &nbsp;|&nbsp; V + 一下 &nbsp;|&nbsp; VO: V + V + O (như 睡睡觉、做做梦)",
+   egs:[
+     ["看看书，听听音乐，睡睡觉，做做梦……","Xem sách, nghe nhạc, ngủ một giấc, nằm mơ..."],
+     ["咱们换换，怎么样？","Chúng ta thay nhau thử xem sao?"],
+     ["你得问问医生行不行。","Bạn phải hỏi bác sĩ thử xem có được không."],
+     ["周末可以好好儿玩儿玩儿。","Cuối tuần có thể vui chơi thoải mái."],
+   ]},
+  {t:"如果……（的话），就…… — Nếu…, thì…",zh:"如果……就……",
+   rule:"Câu điều kiện: <b>如果</b> đặt đầu mệnh đề điều kiện, <b>就</b> đặt đầu mệnh đề kết quả. 的话 có thể thêm sau điều kiện để nhấn mạnh (tùy chọn).",
+   formula:"如果 + [điều kiện] (+ 的话) ，就 + [kết quả]",
+   egs:[
+     ["如果医生同意的话，咱们就换。","Nếu bác sĩ đồng ý thì chúng ta đổi."],
+     ["如果想吃的话，就去买一袋。","Nếu muốn ăn thì đi mua một túi."],
+     ["如果明天下雨的话，我们就不去了。","Nếu ngày mai mưa thì chúng ta không đi nữa."],
+   ]},
+  {t:"累死了 — adj + 死了 biểu thị mức độ cực cao",zh:"adj+死了",
+   rule:"<b>形容词 + 死了</b> biểu thị mức độ rất cao, tương đương '...chết được', '...đến chết'. Đây là cách nói thông thường, thường dùng trong khẩu ngữ.",
+   formula:"adj + 死了",
+   egs:[
+     ["累死了！","Mệt chết đi được!"],
+     ["人太多，挤死了。","Người quá đông, chen chúc chết đi được."],
+     ["今天零下十度，冷死了。","Hôm nay âm mười độ, lạnh chết đi được."],
+     ["这道题太难了，难死了。","Bài này khó quá, khó chết đi được."],
+   ]},
+  {t:"得 (děi) — Phải; cần phải",zh:"得 (děi)",
+   rule:"<b>得 (děi)</b> là phó từ biểu thị sự cần thiết hoặc bắt buộc, tương đương 'phải', 'cần phải'. Phân biệt với 得 (de) trong 'V得…' và 得 (dé) nghĩa 'được/đạt được'.",
+   formula:"Chủ ngữ + 得 + động từ",
+   egs:[
+     ["你得问问医生行不行。","Bạn phải hỏi bác sĩ có được không."],
+     ["明天有考试，我得复习。","Ngày mai có bài kiểm tra, tôi phải ôn bài."],
+     ["身体不好，还得吃药。","Sức khỏe không tốt, còn phải uống thuốc."],
+     ["做馅儿就得花很多时间呢。","Làm nhân phải tốn nhiều thời gian lắm."],
+   ]},
+  {t:"不是……吗 — Câu hỏi phản hồi: Không phải…sao?",zh:"不是……吗",
+   rule:"<b>不是……吗</b> là câu hỏi có tính phản biện, hàm ý 'rõ ràng là như vậy rồi mà'. Dùng khi người nói muốn nhắc nhở hoặc nhấn mạnh điều hiển nhiên.",
+   formula:"不是 + [vế câu] + 吗？",
+   egs:[
+     ["你不是病人吗？身体不好，还得吃药。","Bạn không phải là bệnh nhân sao? Sức khỏe không tốt còn phải uống thuốc."],
+     ["超市不是有速冻饺子吗？","Siêu thị không phải có bánh há cảo đông lạnh sao?"],
+     ["你不是说不喜欢吗？","Bạn không phải nói không thích sao?"],
+   ]},
+];
+function buildGrammar(){
+  const c=document.getElementById('grammarCards');
+  grammar.forEach(gr=>{
+    const egs=gr.egs.map(e=>`<li><span class="exzh">${e[0]}</span> — <span class="exvi">${e[1]}</span></li>`).join('');
+    const d=document.createElement('div');d.className='gcard';
+    d.innerHTML=`<h3><span class="zh">${gr.zh}</span> · ${gr.t}</h3>
+      <div class="rule">${gr.rule}</div><div class="formula">${gr.formula}</div>
+      <ul class="egs">${egs}</ul>`;
+    d.querySelectorAll('.exzh').forEach(s=>{s.onclick=()=>speak(s.textContent);});
+    c.appendChild(d);
+  });
+}
+const quiz=[
+  {q:"我在宿舍里看___电视，洗___衣服，做___作业。",opts:["看/洗/做 (trùng điệp)","了/了/了","在/在/在","着/着/着"],a:0},
+  {q:"___医生同意___，咱们就换。",opts:["如果/的话","要是/吗","虽然/但是","因为/所以"],a:0},
+  {q:"今天走了很多路，___死了。",opts:["累","痛","冷","热"],a:0},
+  {q:"明天有听写，你___背生词。",opts:["得","可以","想","会"],a:0},
+  {q:"你___是病人___？身体不好，还得吃药！",opts:["不是/吗","是不是/呢","难道/吧","怎么/呢"],a:0},
+  {q:"___想吃饺子___，就自己去买。",opts:["如果/的话","要是/呢","虽然/但是","既然/所以"],a:0},
+  {q:"看看书，听听音乐，睡睡觉……你太___了！",opts:["幸福","无聊","累","舒服"],a:0},
+  {q:"你中午想吃米饭，___面条儿，___饺子？",opts:["还是/还是","或者/也","和/和","但是/还是"],a:0},
+];
+function buildQuiz(){
+  const box=document.getElementById('grammarQuiz');
+  quiz.forEach((item,qi)=>{
+    const indexed=item.opts.map((o,i)=>({o,correct:i===item.a}));
+    const sh=shuffle(indexed);
+    const d=document.createElement('div');d.className='qitem';
+    const opts=sh.map((s,oi)=>`<div class="opt" data-q="${qi}" data-o="${oi}" data-correct="${s.correct}">${s.o}</div>`).join('');
+    d.innerHTML=`<div class="q">${qi+1}. ${item.q}</div><div class="opts">${opts}</div>`;
+    box.appendChild(d);
+  });
+  box.querySelectorAll('.opt').forEach(o=>{
+    o.onclick=()=>{
+      const qi=o.dataset.q,sib=box.querySelectorAll(`.opt[data-q="${qi}"]`);
+      sib.forEach(s=>s.classList.remove('correct','incorrect'));
+      if(o.dataset.correct==='true'){o.classList.add('correct');speak(o.textContent);}
+      else{o.classList.add('incorrect');sib.forEach(s=>{if(s.dataset.correct==='true')s.classList.add('correct');});}
+    };
+  });
+}
+
+/* ==================== DIALOGUE ==================== */
+const dialogue=[
+  {s:"a",name:"大卫",zh:"玛丽，怎么样？现在好一点儿了吗？",py:"Mǎlì, zěnmeyàng? Xiànzài hǎo yīdiǎnr le ma?",vi:"Mary, thế nào rồi? Bây giờ đỡ hơn một chút chưa?"},
+  {s:"b",name:"玛丽",zh:"好一点儿了。谢谢你来看我。",py:"Hǎo yīdiǎnr le. Xièxie nǐ lái kàn wǒ.",vi:"Đỡ hơn một chút rồi. Cảm ơn bạn đã đến thăm tôi."},
+  {s:"a",name:"大卫",zh:"别客气。不上课，也没有作业，挺舒服的吧？",py:"Bié kèqi. Bú shàngkè, yě méiyǒu zuòyè, tǐng shūfu de ba?",vi:"Đừng khách sáo. Không đi học, cũng không có bài tập, thoải mái lắm nhỉ?"},
+  {s:"b",name:"玛丽",zh:"不舒服。一个人吃，一个人睡，一个人玩儿，挺无聊的。",py:"Bù shūfu. Yī gè rén chī, yī gè rén shuì, yī gè rén wánr, tǐng wúliáo de.",vi:"Không thoải mái chút nào. Một mình ăn, một mình ngủ, một mình chơi, chán chết."},
+  {s:"a",name:"大卫",zh:"你在医院都干什么呢？",py:"Nǐ zài yīyuàn dōu gàn shénme ne?",vi:"Ở bệnh viện bạn làm những gì vậy?"},
+  {s:"b",name:"玛丽",zh:"看看书，听听音乐，睡睡觉，做做梦……",py:"Kànkan shū, tīngtīng yīnyuè, shuìshuì jiào, zuòzuò mèng……",vi:"Xem sách, nghe nhạc, ngủ một giấc, nằm mơ..."},
+  {s:"a",name:"大卫",zh:"你太幸福了！我每天在学校背生词啦，听写啦，做作业啦，考试啦……累死了。",py:"Nǐ tài xìngfú le! Wǒ měitiān zài xuéxiào bèi shēngcí la, tīngxiě la, zuò zuòyè la, kǎoshì la……lèisǐ le.",vi:"Bạn thật hạnh phúc! Mỗi ngày tôi ở trường học từ mới, nghe viết, làm bài tập, thi cử... mệt chết đi được."},
+  {s:"b",name:"玛丽",zh:"那咱们换换，怎么样？你来医院住，我去上课。",py:"Nà zánmen huànhuan, zěnmeyàng? Nǐ lái yīyuàn zhù, wǒ qù shàngkè.",vi:"Vậy chúng ta đổi chỗ nhau, thế nào? Bạn đến bệnh viện nằm, tôi đi học."},
+  {s:"a",name:"大卫",zh:"好啊，不过你得问问医生行不行。如果医生同意的话，咱们就换。对了，你中午想吃什么？米饭、炒菜、面条儿，还是饺子？",py:"Hǎo a, búguò nǐ děi wènwen yīshēng xíng bu xíng. Rúguǒ yīshēng tóngyì de huà, zánmen jiù huàn. Duì le, nǐ zhōngwǔ xiǎng chī shénme? Mǐfàn, chǎocài, miàntiáor, háishì jiǎozi?",vi:"Được đó, nhưng bạn phải hỏi bác sĩ có được không. Nếu bác sĩ đồng ý thì chúng ta đổi. À đúng rồi, trưa bạn muốn ăn gì? Cơm, rau xào, mì, hay là bánh há cảo?"},
+  {s:"b",name:"玛丽",zh:"麦当劳！我想吃麦当劳。",py:"Màidāngláo! Wǒ xiǎng chī Màidāngláo.",vi:"McDonald's! Tôi muốn ăn McDonald's."},
+  {s:"a",name:"大卫",zh:"你不是病人吗？身体不好，还得吃药……吃面条儿吧！",py:"Nǐ bú shì bìngrén ma? Shēntǐ bù hǎo, hái děi chī yào……chī miàntiáor ba!",vi:"Bạn không phải là bệnh nhân sao? Sức khỏe không tốt còn phải uống thuốc... Ăn mì đi!"},
+];
+let allLines=[];
+function buildDialogue(){
+  const box=document.getElementById('dialogueBox');allLines=[];
+  dialogue.forEach(l=>{
+    allLines.push(l);
+    const d=document.createElement('div');d.className='line '+(l.s==='b'?'b':'');
+    d.innerHTML=`<div class="avatar av-${l.s}">${l.s==='a'?'👨':'👩'}</div>
+      <div class="bubble"><div class="speaker">${l.name}</div>
+      <div class="zh">${l.zh}</div><div class="py">${l.py}</div><div class="vi">${l.vi}</div></div>`;
+    d.querySelector('.bubble').onclick=()=>speak(l.zh);
+    box.appendChild(d);
+  });
+}
+function playAll(){if(!('speechSynthesis' in window))return;speechSynthesis.cancel();allLines.forEach(l=>{const u=new SpeechSynthesisUtterance(l.zh);u.lang='zh-CN';if(zhVoice)u.voice=zhVoice;u.rate=.82;speechSynthesis.speak(u);});}
+function toggleHide(type){document.querySelectorAll('#dialogueBox .bubble').forEach(b=>b.classList.toggle('hide-'+type));}
+
+/* ==================== READING ==================== */
+const readingText=`我来北京一个月了，现在已经习惯了北京的生活，我也很喜欢上汉语课。可是，我觉得生活不太有意思。下课以后，我听听音乐、洗洗衣服、逛逛商店、做做作业……一个人玩儿，一个人学习。我的同屋喜欢睡懒觉，我喜欢早睡早起，所以我们不能一起玩儿。上个星期，我去老师家了，我们一起包饺子，饺子味道很好，我很高兴。和中国人在一起，也是学习汉语的一种重要方法。如果我能认识很多中国朋友的话，那多好啊！`;
+const tfData=[
+  {q:"我现在还不习惯北京的生活。",ans:false,expl:"Sai — Đoạn văn nói 已经习惯了北京的生活 (đã quen với cuộc sống Bắc Kinh rồi)."},
+  {q:"我觉得在北京生活很有意思。",ans:false,expl:"Sai — Đoạn văn nói 觉得生活不太有意思 (cảm thấy cuộc sống không mấy thú vị)."},
+  {q:"我喜欢一个人玩儿。",ans:false,expl:"Sai — Đoạn văn nói 一个人玩儿，一个人学习 như một điều bất đắc dĩ, không phải sở thích."},
+  {q:"我的同屋不喜欢早睡早起。",ans:true,expl:"Đúng — 我的同屋喜欢睡懒觉，我喜欢早睡早起 (bạn cùng phòng thích ngủ nướng)."},
+  {q:"上个星期我要去老师家。",ans:false,expl:"Sai — Đoạn văn nói 我去老师家了 (đã đi nhà thầy cô rồi), không phải 'sẽ đi'."},
+  {q:"我认识很多中国朋友。",ans:false,expl:"Sai — Đoạn văn nói 如果我能认识很多中国朋友的话，那多好啊 (ước muốn, chưa thực hiện)."},
+  {q:"和中国人在一起是学习汉语的好方法。",ans:true,expl:"Đúng — 和中国人在一起，也是学习汉语的一种重要方法."},
+];
+function buildReading(){
+  document.getElementById('readingText').textContent=readingText;
+  const list=document.getElementById('tfList');
+  tfData.forEach((item,i)=>{
+    const div=document.createElement('div');div.className='tf-item';
+    div.innerHTML=`<div class="tf-q zh">${i+1}. ${item.q}</div>
+      <div class="tf-btns">
+        <button class="tf-btn t" data-i="${i}" data-v="T">T ✓</button>
+        <button class="tf-btn f" data-i="${i}" data-v="F">F ✗</button>
+      </div>`;
+    list.appendChild(div);
+  });
+  document.querySelectorAll('.tf-btn').forEach(btn=>{
+    btn.onclick=()=>{
+      const i=+btn.dataset.i,v=btn.dataset.v;
+      const parent=btn.closest('.tf-item');
+      parent.querySelectorAll('.tf-btn').forEach(b=>{b.classList.remove('sel-t','sel-f');});
+      btn.classList.add(v==='T'?'sel-t':'sel-f');
+      const correct=(v==='T')===tfData[i].ans;
+      let res=parent.querySelector('.tf-result');
+      if(!res){res=document.createElement('div');res.className='tf-result';parent.appendChild(res);}
+      res.textContent=correct?'✅ Đúng':'❌ '+tfData[i].expl;
+      res.style.color=correct?'var(--accent)':'var(--red)';
+      updateTFProg();
+    };
+  });
+}
+function updateTFProg(){
+  const done=document.querySelectorAll('.tf-btn.sel-t, .tf-btn.sel-f').length/2;
+  document.getElementById('tfProg').textContent=`Đã trả lời ${Math.round(done)}/${tfData.length}`;
+}
+function resetTF(){
+  document.querySelectorAll('.tf-btn').forEach(b=>b.classList.remove('sel-t','sel-f'));
+  document.querySelectorAll('.tf-result').forEach(r=>r.remove());
+  document.getElementById('tfProg').textContent='';
+}
+function speakReading(){speak(readingText);}
+
+/* ==================== INIT ==================== */
+buildWarmup();buildFilter();buildVocab();
+initMatch();buildFill();buildChoice();loadBuilder();buildVr();buildTransform();
+buildGrammar();buildQuiz();buildDialogue();buildReading();
+</script>
+</body>
+</html>
